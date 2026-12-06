@@ -4,71 +4,172 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kawaii Chord Maker</title>
-  <meta name="description" content="Create beautiful chord sheets easily. A cute chord chart maker app for musicians." />
+  <meta name="description" id="meta-desc" content="歌詞にコードを乗せて、きれいなコード譜をかんたんに作れる無料のWindowsアプリ。" />
   <link rel="icon" href="images/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet" />
   <style>
+    /* ============================================================
+       Tokens
+       ============================================================ */
     :root {
-      --pink:   #FF8FAB;
-      --mint:   #A8E6CF;
-      --yellow: #FFD97D;
-      --purple: #3D1F4E;
-      --dark:   #2A1538;
-      --light:  #FFF6FB;
+      /* 色：ブランド色は「面」と「飾り」に。文字色は別に持つ */
+      --pink:     #FF8FAB;  /* 主役のアクション（ボタンの面） */
+      --mint:     #A8E6CF;  /* 飾り */
+      --yellow:   #FFD97D;  /* 飾り・暗い面でのフォーカス */
+      --ink:      #3D1F4E;  /* 文字（基本） 13.2:1 */
+      --ink-sub:  #6B5578;  /* 文字（補助） 6.2:1 */
+      --pink-ink: #C2185B;  /* 明るい面に置くピンクの文字 5.6:1 */
+      --dark:     #2A1538;  /* 暗い面 */
+      --dark-2:   #5C2D6E;  /* 暗い面のグラデーション終点 */
+      --on-dark:      #FFFFFF;
+      --on-dark-sub:  #EADCF2;  /* 7.8:1 */
+      --on-dark-mute: #C9B8D4;  /* 8.9:1 */
+      --light:    #FFF6FB;
+      --surface:  #FFFFFF;
+      --focus:    var(--ink);
+
+      /* 余白：この9段階以外は使わない */
+      --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+      --space-4: 16px; --space-6: 24px; --space-8: 32px;
+      --space-12: 48px; --space-16: 64px; --space-24: 96px;
+
+      /* 文字サイズ：この6段階 + ヒーロー見出しだけ */
+      --fs-sm:   14px;
+      --fs-base: 16px;
+      --fs-lg:   18px;
+      --fs-xl:   20px;
+      --fs-2xl:  clamp(26px, 4vw, 34px);
+      --fs-hero: clamp(36px, 7vw, 56px);
+
+      --radius-card: 20px;
+      --content: 1040px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p, ol, figure { margin: 0; padding: 0; }
 
     body {
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Nunito', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+      font-size: var(--fs-base);
+      line-height: 1.8;
+      color: var(--ink);
       background: var(--light);
-      color: var(--purple);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { line-height: 1.3; }
+    /* 日本語を文節で折り返す（対応ブラウザのみ） */
+    h1, h2, h3, p { word-break: auto-phrase; text-wrap: pretty; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    /* 暗い面では、フォーカスリングを黄色に切り替える */
+    .on-dark { --focus: var(--yellow); color: var(--on-dark); }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 4px;
     }
 
-    /* ── LANG TOGGLE ── */
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px;
+      margin: -1px; padding: 0; border: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+
+    /* ============================================================
+       言語切替：どの面の上でも読めるよう、自分で暗い面を持つ
+       ============================================================ */
     .lang-toggle {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: var(--space-4);
+      right: var(--space-4);
       z-index: 100;
       display: flex;
-      background: rgba(255,255,255,.15);
+      gap: var(--space-1);
+      padding: var(--space-1);
+      background: rgba(42, 21, 56, .92);
       backdrop-filter: blur(8px);
       border-radius: 999px;
-      border: 1.5px solid rgba(255,255,255,.3);
-      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(42, 21, 56, .25);
+      --focus: var(--yellow);
     }
-
     .lang-toggle button {
-      padding: 7px 16px;
-      font-family: inherit;
-      font-size: .85rem;
+      min-height: 32px;
+      padding: var(--space-1) var(--space-3);
+      font: inherit;
+      font-size: var(--fs-sm);
       font-weight: 700;
+      line-height: 1.4;
       border: none;
-      background: transparent;
-      color: rgba(255,255,255,.6);
-      cursor: pointer;
-      transition: background .2s, color .2s;
-    }
-
-    .lang-toggle button.active {
-      background: var(--pink);
-      color: var(--purple);
       border-radius: 999px;
+      background: transparent;
+      color: var(--on-dark-mute);
+      cursor: pointer;
+      transition: background-color .15s, color .15s;
+    }
+    .lang-toggle button:hover { color: var(--on-dark); background: rgba(255,255,255,.1); }
+    .lang-toggle button[aria-pressed="true"] {
+      background: var(--pink);
+      color: var(--ink);
+      cursor: default;
     }
 
-    /* ── HERO ── */
+    /* ============================================================
+       ボタン：主役（ピンクの面）は1種類だけ
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: var(--space-3) var(--space-8);
+      border-radius: 999px;
+      font: inherit;
+      font-size: var(--fs-lg);
+      font-weight: 900;
+      line-height: 1.3;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background-color .15s;
+    }
+    .btn-primary {
+      background: var(--pink);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #D96D8C;  /* 押せる厚み */
+    }
+    .btn-primary:hover  { background: #FF9FB7; transform: translateY(-2px); box-shadow: 0 6px 0 #D96D8C; }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #D96D8C; }
+    .btn svg { flex: none; }
+
+    /* 脇役のリンク：ボタンの形にしない */
+    .link-quiet {
+      color: var(--on-dark-sub);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    .link-quiet:hover  { color: var(--on-dark); text-decoration-thickness: 2px; }
+
+    .download-meta {
+      margin-top: var(--space-3);
+      font-size: var(--fs-sm);
+      color: var(--on-dark-sub);
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
     .hero {
-      background: linear-gradient(135deg, var(--dark) 0%, #5C2D6E 100%);
-      color: white;
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 100%);
       text-align: center;
-      padding: 80px 24px 100px;
+      padding: var(--space-24) var(--space-6) var(--space-16);
       position: relative;
       overflow: hidden;
     }
-
     .hero::before {
       content: '';
       position: absolute;
@@ -77,401 +178,389 @@
         radial-gradient(circle at 15% 30%, rgba(255,143,171,.25) 0%, transparent 50%),
         radial-gradient(circle at 85% 70%, rgba(168,230,207,.2) 0%, transparent 50%);
     }
+    .hero-inner { position: relative; max-width: 720px; margin: 0 auto; }
 
-    .hero-inner { position: relative; max-width: 760px; margin: 0 auto; }
-
-    .hero img.logo {
-      width: 180px;
-      margin-bottom: 28px;
+    .hero .logo {
+      width: 144px;
+      margin: 0 auto var(--space-6);
+      border-radius: 28px;
       filter: drop-shadow(0 4px 16px rgba(0,0,0,.4));
     }
-
     .hero h1 {
-      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-size: var(--fs-hero);
       font-weight: 900;
-      line-height: 1.15;
-      margin-bottom: 20px;
+      line-height: 1.1;
+      letter-spacing: .01em;
+      margin-bottom: var(--space-6);
     }
+    .hero h1 .pink   { color: var(--pink); }
+    .hero h1 .mint   { color: var(--mint); }
+    .hero h1 .yellow { color: var(--yellow); }
 
-    .hero h1 span.pink   { color: var(--pink); }
-    .hero h1 span.mint   { color: var(--mint); }
-    .hero h1 span.yellow { color: var(--yellow); }
-
-    .hero p {
-      font-size: clamp(1rem, 2.5vw, 1.25rem);
-      opacity: .88;
-      line-height: 1.7;
-      margin-bottom: 40px;
+    .hero-sub {
+      font-size: var(--fs-xl);
+      line-height: 1.8;
+      color: var(--on-dark-sub);
+      margin-bottom: var(--space-8);
     }
-
-    .btn-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-
-    .btn {
-      display: inline-block;
-      padding: 14px 36px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform .15s, box-shadow .15s;
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-
-    .btn-primary  { background: var(--pink); color: var(--purple); }
-    .btn-secondary {
-      background: transparent;
-      border: 2px solid rgba(255,255,255,.5);
-      color: white;
-    }
+    .hero-actions .link-quiet { margin-top: var(--space-6); }
 
     .notes {
       position: absolute;
-      font-size: 2rem;
+      font-size: 32px;
+      color: var(--on-dark);
       opacity: .15;
       animation: float 6s ease-in-out infinite;
       pointer-events: none;
     }
-    .notes:nth-child(1) { top: 10%; left:  8%; animation-delay: 0s; }
-    .notes:nth-child(2) { top: 20%; right: 10%; animation-delay: 1.5s; }
-    .notes:nth-child(3) { bottom: 20%; left: 12%; animation-delay: 3s; }
-    .notes:nth-child(4) { bottom: 15%; right: 6%; animation-delay: 4.5s; }
-
+    .notes:nth-child(1) { top: 10%;    left:  8%;  animation-delay: 0s; }
+    .notes:nth-child(2) { top: 20%;    right: 10%; animation-delay: 1.5s; }
+    .notes:nth-child(3) { bottom: 20%; left: 12%;  animation-delay: 3s; }
+    .notes:nth-child(4) { bottom: 15%; right: 6%;  animation-delay: 4.5s; }
     @keyframes float {
       0%, 100% { transform: translateY(0) rotate(-8deg); }
-      50%       { transform: translateY(-16px) rotate(8deg); }
+      50%      { transform: translateY(-16px) rotate(8deg); }
     }
 
-    /* ── SCREENSHOT ── */
+    /* ============================================================
+       SCREENSHOT：ヒーローの続きとして置く
+       ============================================================ */
     .screenshot-section {
-      background: var(--purple);
-      padding: 64px 24px;
-      text-align: center;
+      background: var(--dark);
+      padding: var(--space-16) var(--space-6);
     }
-
     .screenshot-section img {
-      max-width: 900px;
+      max-width: 960px;
       width: 100%;
-      border-radius: 16px;
+      margin: 0 auto;
+      border-radius: var(--space-4);
       box-shadow: 0 20px 60px rgba(0,0,0,.5);
     }
 
-    /* ── FEATURES ── */
-    .features {
-      padding: 80px 24px;
-      max-width: 1000px;
-      margin: 0 auto;
-      text-align: center;
+    /* ============================================================
+       共通：セクション
+       ============================================================ */
+    .section {
+      padding: var(--space-24) var(--space-6);
     }
-
+    .section-inner { max-width: var(--content); margin: 0 auto; }
+    .section-head { text-align: center; margin-bottom: var(--space-12); }
     .section-title {
-      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-size: var(--fs-2xl);
       font-weight: 900;
-      margin-bottom: 12px;
+      margin-bottom: var(--space-3);
     }
-    .section-title .accent { color: var(--pink); }
+    .section-title .accent { color: var(--pink-ink); }
+    .section-sub { font-size: var(--fs-lg); color: var(--ink-sub); }
 
-    .section-sub {
-      font-size: 1rem;
-      opacity: .7;
-      margin-bottom: 52px;
-    }
-
+    /* ============================================================
+       FEATURES：カードは押せないので、浮かない
+       ============================================================ */
     .feature-grid {
+      list-style: none;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-6);
     }
-
     .feature-card {
-      background: white;
-      border-radius: 20px;
-      padding: 36px 28px;
-      box-shadow: 0 4px 20px rgba(61,31,78,.08);
-      transition: transform .2s, box-shadow .2s;
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: var(--space-8) var(--space-6);
+      box-shadow: 0 2px 12px rgba(61,31,78,.06);
+      border-top: 4px solid var(--pink);
     }
-    .feature-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 12px 32px rgba(61,31,78,.14);
-    }
+    .feature-card:nth-child(3n+2) { border-top-color: var(--mint); }
+    .feature-card:nth-child(3n)   { border-top-color: var(--yellow); }
 
-    .feature-icon { font-size: 2.6rem; margin-bottom: 16px; display: block; }
-    .feature-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; }
-    .feature-card p  { font-size: .93rem; line-height: 1.65; opacity: .72; }
+    .feature-icon { display: block; font-size: 36px; line-height: 1; margin-bottom: var(--space-4); }
+    .feature-card h3 { font-size: var(--fs-lg); font-weight: 900; margin-bottom: var(--space-2); }
+    .feature-card p  { font-size: var(--fs-base); color: var(--ink-sub); }
 
-    .feature-card:nth-child(1) { border-top: 4px solid var(--pink); }
-    .feature-card:nth-child(2) { border-top: 4px solid var(--mint); }
-    .feature-card:nth-child(3) { border-top: 4px solid var(--yellow); }
-    .feature-card:nth-child(4) { border-top: 4px solid var(--pink); }
-    .feature-card:nth-child(5) { border-top: 4px solid var(--mint); }
-    .feature-card:nth-child(6) { border-top: 4px solid var(--yellow); }
-
-    /* ── HOW IT WORKS ── */
-    .how {
-      background: linear-gradient(135deg, #FFF0F6 0%, #F0FFF8 100%);
-      padding: 80px 24px;
+    /* ============================================================
+       HOW IT WORKS
+       ============================================================ */
+    .how { background: linear-gradient(135deg, #FFF0F6 0%, #F0FFF8 100%); }
+    .steps {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-8);
+      max-width: 880px;
+      margin: 0 auto;
       text-align: center;
     }
-
-    .steps {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .step { flex: 1; min-width: 200px; padding: 24px 20px; }
-
     .step-num {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: var(--pink);
-      color: white;
-      font-size: 1.4rem;
+      color: var(--ink);
+      font-size: var(--fs-xl);
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 16px;
+      margin: 0 auto var(--space-4);
     }
-    .step:nth-child(2) .step-num { background: var(--mint);   color: var(--purple); }
-    .step:nth-child(3) .step-num { background: var(--yellow); color: var(--purple); }
+    .step:nth-child(2) .step-num { background: var(--mint); }
+    .step:nth-child(3) .step-num { background: var(--yellow); }
+    .step h3 { font-size: var(--fs-lg); font-weight: 900; margin-bottom: var(--space-2); }
+    .step p  { color: var(--ink-sub); }
 
-    .step h3 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
-    .step p  { font-size: .9rem; opacity: .7; line-height: 1.6; }
-
-    /* ── CTA ── */
+    /* ============================================================
+       CTA
+       ============================================================ */
     .cta {
-      background: linear-gradient(135deg, var(--dark) 0%, #5C2D6E 100%);
-      color: white;
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 100%);
       text-align: center;
-      padding: 80px 24px;
     }
-    .cta h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; margin-bottom: 16px; }
-    .cta p  { opacity: .8; margin-bottom: 36px; font-size: 1.05rem; }
+    .cta h2 { font-size: var(--fs-2xl); font-weight: 900; margin-bottom: var(--space-3); }
+    .cta p.cta-sub { font-size: var(--fs-lg); color: var(--on-dark-sub); margin-bottom: var(--space-8); }
 
-    /* ── FOOTER ── */
+    /* ============================================================
+       FOOTER
+       ============================================================ */
     footer {
       background: var(--dark);
-      color: rgba(255,255,255,.5);
+      color: var(--on-dark-mute);
       text-align: center;
-      padding: 24px;
-      font-size: .85rem;
+      padding: var(--space-6);
+      font-size: var(--fs-sm);
     }
 
-    @media (max-width: 600px) {
-      .hero { padding: 60px 20px 80px; }
-      .hero img.logo { width: 130px; }
+    /* ============================================================
+       レスポンシブ
+       ============================================================ */
+    @media (max-width: 900px) {
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: var(--space-16) var(--space-4) var(--space-12); }
+      .hero .logo { width: 112px; border-radius: 22px; }
+      .hero-sub { font-size: var(--fs-lg); }
+      .hero-sub br { display: none; }
+      .screenshot-section { padding: var(--space-8) var(--space-4); }
+      .section { padding: var(--space-16) var(--space-4); }
+      .section-head { margin-bottom: var(--space-8); }
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .feature-grid { gap: var(--space-4); }
+      .feature-card { padding: var(--space-6); }
+      .btn { padding-inline: var(--space-6); font-size: var(--fs-base); }
+    }
+
+    /* 動きを減らす設定を尊重する */
+    @media (prefers-reduced-motion: reduce) {
+      .notes { animation: none; }
+      .btn, .lang-toggle button { transition: none; }
+      .btn-primary:hover, .btn-primary:active { transform: none; }
     }
   </style>
 </head>
 <body>
 
   <!-- LANG TOGGLE -->
-  <div class="lang-toggle">
-    <button id="btn-ja" onclick="setLang('ja')">JP</button>
-    <button id="btn-en" onclick="setLang('en')">EN</button>
+  <div class="lang-toggle" role="group" aria-label="言語 / Language">
+    <button type="button" id="btn-ja" lang="ja" aria-pressed="true" onclick="setLang('ja')">日本語</button>
+    <button type="button" id="btn-en" lang="en" aria-pressed="false" onclick="setLang('en')">English</button>
   </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <span class="notes">&#9835;</span>
-    <span class="notes">&#9834;</span>
-    <span class="notes">&#9833;</span>
-    <span class="notes">&#9835;</span>
+  <main>
+    <!-- HERO -->
+    <section class="hero on-dark">
+      <span class="notes" aria-hidden="true">&#9835;</span>
+      <span class="notes" aria-hidden="true">&#9834;</span>
+      <span class="notes" aria-hidden="true">&#9833;</span>
+      <span class="notes" aria-hidden="true">&#9835;</span>
 
-    <div class="hero-inner">
-      <img class="logo" src="images/icon.png" alt="Kawaii Chord Maker logo" />
+      <div class="hero-inner">
+        <img class="logo" src="images/icon.png" alt="" width="144" height="144" />
 
-      <h1>
-        <span class="pink">KAW</span><span class="mint">Aii</span><br />
-        <span class="yellow">CHORD</span> <span class="pink">MAKER</span>
-      </h1>
+        <h1>
+          <span class="pink">KAW</span><span class="mint">Aii</span><br />
+          <span class="yellow">CHORD</span> <span class="pink">MAKER</span>
+        </h1>
 
-      <p data-i18n="hero.sub"></p>
+        <p class="hero-sub" data-i18n="hero.sub">歌詞にコードを乗せて、<br>きれいなコード譜をかんたんに作れるアプリです。</p>
 
-      <div class="btn-group">
-        <a href="#download" class="btn btn-primary" data-i18n="hero.download"></a>
-        <a href="#features" class="btn btn-secondary" data-i18n="hero.features"></a>
+        <div class="hero-actions">
+          <a href="https://github.com/mayonnaise1052/kawaii-web/releases/download/v1.1.0/KawaiiChordMaker_Setup_1.1.0.exe" class="btn btn-primary">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="download.label">Windows版を無料ダウンロード</span>
+          </a>
+          <p class="download-meta" data-i18n="download.meta">バージョン 1.1.0 ・ インストーラー（.exe）</p>
+          <a href="#features" class="link-quiet" data-i18n="hero.features">できることを見る ↓</a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SCREENSHOT -->
-  <section class="screenshot-section">
-    <img src="images/screenshot.png" alt="Kawaii Chord Maker screenshot" />
-  </section>
+    <!-- SCREENSHOT -->
+    <section class="screenshot-section" aria-label="Screenshot">
+      <img src="images/screenshot.png" width="1917" height="1018"
+           data-i18n-alt="shot.alt"
+           alt="Kawaii Chord Maker の編集画面。左側で歌詞のフレーズごとにコードを付け、右側に仕上がりのコード譜がプレビューされている。" />
+    </section>
 
-  <!-- FEATURES -->
-  <section class="features" id="features">
-    <h2 class="section-title" data-i18n="features.title"></h2>
-    <p class="section-sub" data-i18n="features.sub"></p>
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="features.title">できること <span class="accent" aria-hidden="true">♡</span></h2>
+          <p class="section-sub" data-i18n="features.sub">ミュージシャンのための、かわいくて使いやすいコード譜作成ツール</p>
+        </div>
 
-    <div class="feature-grid">
-      <div class="feature-card">
-        <span class="feature-icon">🎵</span>
-        <h3 data-i18n="features.f1.title"></h3>
-        <p  data-i18n="features.f1.body"></p>
+        <ul class="feature-grid">
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎵</span>
+            <h3 data-i18n="features.f1.title">歌詞とコードをまとめて管理</h3>
+            <p data-i18n="features.f1.body">歌詞のフレーズごとにコードを付けて、1か所で管理できます。あとから直すのもかんたんです。</p>
+          </li>
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">📄</span>
+            <h3 data-i18n="features.f2.title">仕上がりをその場で確認</h3>
+            <p data-i18n="features.f2.body">入力すると、右側のプレビューにすぐコード譜が表示されます。</p>
+          </li>
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎹</span>
+            <h3 data-i18n="features.f3.title">コードはボタンで組み立て</h3>
+            <p data-i18n="features.f3.body">ルート音とコードの種類を選ぶだけ。テンションや分数コードも入力できます。</p>
+          </li>
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🔀</span>
+            <h3 data-i18n="features.f4.title">移調とランダマイズ</h3>
+            <p data-i18n="features.f4.body">キーはワンクリックで上げ下げできます。コード進行に迷ったら、ランダマイズでヒントを。</p>
+          </li>
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎨</span>
+            <h3 data-i18n="features.f5.title">よく使うコードを保存</h3>
+            <p data-i18n="features.f5.body">お気に入りのコードを「マイパレット」に入れておけば、次からすぐ呼び出せます。</p>
+          </li>
+          <li class="feature-card">
+            <span class="feature-icon" aria-hidden="true">⚙️</span>
+            <h3 data-i18n="features.f6.title">印刷に合わせてレイアウト調整</h3>
+            <p data-i18n="features.f6.body">文字の大きさ・余白・行間・2段組みを、印刷したときの見え方に合わせて変えられます。</p>
+          </li>
+        </ul>
       </div>
-      <div class="feature-card">
-        <span class="feature-icon">📄</span>
-        <h3 data-i18n="features.f2.title"></h3>
-        <p  data-i18n="features.f2.body"></p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">🎹</span>
-        <h3 data-i18n="features.f3.title"></h3>
-        <p  data-i18n="features.f3.body"></p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">🔀</span>
-        <h3 data-i18n="features.f4.title"></h3>
-        <p  data-i18n="features.f4.body"></p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">🎨</span>
-        <h3 data-i18n="features.f5.title"></h3>
-        <p  data-i18n="features.f5.body"></p>
-      </div>
-      <div class="feature-card">
-        <span class="feature-icon">⚙️</span>
-        <h3 data-i18n="features.f6.title"></h3>
-        <p  data-i18n="features.f6.body"></p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="how">
-    <h2 class="section-title" style="margin-bottom:12px" data-i18n="how.title"></h2>
-    <p class="section-sub" data-i18n="how.sub"></p>
+    <!-- HOW IT WORKS -->
+    <section class="section how">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="how.title">使い方は <span class="accent">3ステップ</span></h2>
+          <p class="section-sub" data-i18n="how.sub">はじめてでも、すぐに使えます</p>
+        </div>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <h3 data-i18n="how.s1.title"></h3>
-        <p  data-i18n="how.s1.body"></p>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-num" aria-hidden="true">1</div>
+            <h3 data-i18n="how.s1.title">歌詞を入力する</h3>
+            <p data-i18n="how.s1.body">歌詞のフレーズを1行ずつ入力して追加します。</p>
+          </li>
+          <li class="step">
+            <div class="step-num" aria-hidden="true">2</div>
+            <h3 data-i18n="how.s2.title">コードを付ける</h3>
+            <p data-i18n="how.s2.body">コードビルダーでコードを選び、歌詞の上に置きます。</p>
+          </li>
+          <li class="step">
+            <div class="step-num" aria-hidden="true">3</div>
+            <h3 data-i18n="how.s3.title">保存して印刷する</h3>
+            <p data-i18n="how.s3.body">.kcm ファイルに保存したり、コード譜として印刷したりできます。</p>
+          </li>
+        </ol>
       </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <h3 data-i18n="how.s2.title"></h3>
-        <p  data-i18n="how.s2.body"></p>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <h3 data-i18n="how.s3.title"></h3>
-        <p  data-i18n="how.s3.body"></p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA / DOWNLOAD -->
-  <section class="cta" id="download">
-    <h2 data-i18n="cta.title"></h2>
-    <p  data-i18n="cta.sub"></p>
-    <div class="btn-group">
-      <a href="https://github.com/mayonnaise1052/kawaii-web/releases/download/v1.1.0/KawaiiChordMaker_Setup_1.1.0.exe" class="btn btn-primary" data-i18n="cta.download"></a>
-    </div>
-  </section>
+    <!-- CTA / DOWNLOAD -->
+    <section class="section cta on-dark" id="download">
+      <div class="section-inner">
+        <h2 data-i18n="cta.title">さっそくコード譜を作ってみよう &#9835;</h2>
+        <p class="cta-sub" data-i18n="cta.sub">無料でダウンロードできます。いまはWindows版のみです。</p>
+        <a href="https://github.com/mayonnaise1052/kawaii-web/releases/download/v1.1.0/KawaiiChordMaker_Setup_1.1.0.exe" class="btn btn-primary">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="download.label">Windows版を無料ダウンロード</span>
+        </a>
+        <p class="download-meta" data-i18n="download.meta">バージョン 1.1.0 ・ インストーラー（.exe）</p>
+      </div>
+    </section>
+  </main>
 
   <!-- FOOTER -->
-  <footer>
-    <p>&copy; 2026 Kawaii Chord Maker &nbsp;|&nbsp; Made with &#10084;</p>
+  <footer class="on-dark">
+    <p>&copy; 2026 Kawaii Chord Maker &nbsp;|&nbsp; Made with <span aria-label="love">&#10084;</span></p>
   </footer>
 
   <script>
-    const i18n = {
-      ja: {
-        "hero.sub":      "歌詞にコードを乗せて、<br>きれいなコード譜をかんたんに作れるアプリです。",
-        "hero.download": "ダウンロード（無料）",
-        "hero.features": "機能を見る",
+    // 日本語はHTMLに直接書いてある（JSが動かなくても読める）。英語だけここに持つ
+    const en = {
+      "meta.desc":     "A free Windows app for adding chords to your lyrics and making clean chord charts — easily.",
+      "hero.sub":      "Add chords to your lyrics and create<br>beautiful chord charts — easily.",
+      "hero.features": "See what it can do ↓",
+      "download.label": "Download free for Windows",
+      "download.meta":  "Version 1.1.0 · Installer (.exe)",
+      "shot.alt":      "The Kawaii Chord Maker editor. Chords are added to each lyric phrase on the left, and the finished chord chart is previewed on the right.",
 
-        "features.title": "できること <span class='accent'>♡</span>",
-        "features.sub":   "ミュージシャンのための、かわいくて使いやすいコード譜作成ツール",
-        "features.f1.title": "歌詞＋コードを同時管理",
-        "features.f1.body":  "歌詞の各フレーズにコードタグを付けてまとめて管理。編集もかんたんです。",
-        "features.f2.title": "リアルタイムプレビュー",
-        "features.f2.body":  "入力しながらコード譜の仕上がりを右パネルで確認できます。",
-        "features.f3.title": "コードビルダー内蔵",
-        "features.f3.body":  "ルート音＋コードタイプを選ぶだけで、あらゆるコードをすばやく追加できます。",
-        "features.f4.title": "トランスポーズ＆ランダマイズ",
-        "features.f4.body":  "ワンクリックで移調。コード進行のインスピレーションにはランダマイズ機能を。",
-        "features.f5.title": "マイパレット",
-        "features.f5.body":  "よく使うコードをパレットに保存しておけば、次回からもっとスムーズに。",
-        "features.f6.title": "レイアウト自由自在",
-        "features.f6.body":  "フォントサイズ・余白・行間・2カラム表示など、印刷に合わせて細かく調整できます。",
+      "features.title": "What You Can Do <span class='accent' aria-hidden='true'>♡</span>",
+      "features.sub":   "A cute, easy-to-use chord chart maker for musicians",
+      "features.f1.title": "Lyrics and chords in one place",
+      "features.f1.body":  "Attach chords to each lyric phrase and manage everything together. Editing later is easy, too.",
+      "features.f2.title": "See the result as you type",
+      "features.f2.body":  "Your chord chart appears in the preview panel on the right the moment you type.",
+      "features.f3.title": "Build chords with buttons",
+      "features.f3.body":  "Just pick a root note and a chord type. Tensions and slash chords are supported.",
+      "features.f4.title": "Transpose and randomize",
+      "features.f4.body":  "Shift the key up or down with one click. Stuck on a progression? Let Randomize give you ideas.",
+      "features.f5.title": "Save your favourite chords",
+      "features.f5.body":  "Keep the chords you use most in My Palette and pull them up instantly next time.",
+      "features.f6.title": "Layout tuned for printing",
+      "features.f6.body":  "Adjust font size, margins, line gap and two-column view to match how it will look on paper.",
 
-        "how.title": "使い方 <span class='accent'>3ステップ</span>",
-        "how.sub":   "はじめてでもすぐに使えます",
-        "how.s1.title": "歌詞を入力",
-        "how.s1.body":  "1行ずつ歌詞のフレーズを入力して追加します。",
-        "how.s2.title": "コードを付ける",
-        "how.s2.body":  "コードビルダーでコードを選んで、歌詞の上に配置します。",
-        "how.s3.title": "保存 & 印刷",
-        "how.s3.body":  "ファイルに保存したり、きれいなコード譜として出力できます。",
+      "how.title": "How It Works — <span class='accent'>3 Steps</span>",
+      "how.sub":   "Anyone can get started right away",
+      "how.s1.title": "Enter your lyrics",
+      "how.s1.body":  "Type each lyric phrase line by line and add it.",
+      "how.s2.title": "Add chords",
+      "how.s2.body":  "Pick chords in the chord builder and place them above the lyrics.",
+      "how.s3.title": "Save and print",
+      "how.s3.body":  "Save to a .kcm file, or print a clean chord chart.",
 
-        "cta.title":    "さっそく使ってみよう &#9835;",
-        "cta.sub":      "無料でダウンロードできます。Windows対応。",
-        "cta.download": "Windows版をダウンロード",
-      },
-      en: {
-        "hero.sub":      "Add chords to your lyrics and create beautiful chord charts — easily.",
-        "hero.download": "Download (Free)",
-        "hero.features": "See Features",
-
-        "features.title": "What You Can Do <span class='accent'>♡</span>",
-        "features.sub":   "A cute and easy-to-use chord chart maker for musicians",
-        "features.f1.title": "Manage Lyrics & Chords Together",
-        "features.f1.body":  "Attach chord tags to each lyric phrase and manage them all in one place.",
-        "features.f2.title": "Real-Time Preview",
-        "features.f2.body":  "See your chord chart take shape instantly in the preview panel as you type.",
-        "features.f3.title": "Built-in Chord Builder",
-        "features.f3.body":  "Pick a root note and chord type to quickly add any chord you need.",
-        "features.f4.title": "Transpose & Randomize",
-        "features.f4.body":  "Transpose with one click. Use Randomize to spark new chord progression ideas.",
-        "features.f5.title": "My Palette",
-        "features.f5.body":  "Save your favourite chords to your palette for faster access next time.",
-        "features.f6.title": "Flexible Layout",
-        "features.f6.body":  "Fine-tune font size, margins, line gap, and 2-column view for the perfect printout.",
-
-        "how.title": "How It Works — <span class='accent'>3 Steps</span>",
-        "how.sub":   "Anyone can get started right away",
-        "how.s1.title": "Enter Your Lyrics",
-        "how.s1.body":  "Type each lyric phrase line by line and add them to the editor.",
-        "how.s2.title": "Add Chords",
-        "how.s2.body":  "Choose chords from the chord builder and place them above the lyrics.",
-        "how.s3.title": "Save & Print",
-        "how.s3.body":  "Save your file or export a clean chord chart ready to print.",
-
-        "cta.title":    "Start Making Chord Charts &#9835;",
-        "cta.sub":      "Free to download. Available on Windows.",
-        "cta.download": "Download for Windows",
-      }
+      "cta.title": "Make your first chord chart &#9835;",
+      "cta.sub":   "Free to download. Currently available for Windows only.",
     };
 
+    const textEls = document.querySelectorAll('[data-i18n]');
+    const altEls  = document.querySelectorAll('[data-i18n-alt]');
+    const metaDesc = document.getElementById('meta-desc');
+
+    // 起動時のHTML（日本語）を辞書として控えておく
+    const ja = { "meta.desc": metaDesc.content };
+    textEls.forEach(el => { ja[el.dataset.i18n] = el.innerHTML; });
+    altEls.forEach(el => { ja[el.dataset.i18nAlt] = el.alt; });
+    const dict = { ja, en };
+
     function setLang(lang) {
+      const d = dict[lang];
       document.documentElement.lang = lang;
-      localStorage.setItem('kcm-lang', lang);
+      try { localStorage.setItem('kcm-lang', lang); } catch (e) {}
 
-      document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
-      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ja').setAttribute('aria-pressed', lang === 'ja');
+      document.getElementById('btn-en').setAttribute('aria-pressed', lang === 'en');
 
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key] !== undefined) {
-          el.innerHTML = i18n[lang][key];
-        }
-      });
+      textEls.forEach(el => { if (d[el.dataset.i18n] !== undefined) el.innerHTML = d[el.dataset.i18n]; });
+      altEls.forEach(el => { if (d[el.dataset.i18nAlt] !== undefined) el.alt = d[el.dataset.i18nAlt]; });
+      metaDesc.content = d["meta.desc"];
     }
 
-    // Auto-detect on load
-    const saved = localStorage.getItem('kcm-lang');
-    const browser = navigator.language || navigator.userLanguage || '';
-    const lang = saved || (browser.startsWith('ja') ? 'ja' : 'en');
-    setLang(lang);
+    let saved = null;
+    try { saved = localStorage.getItem('kcm-lang'); } catch (e) {}
+    const browser = navigator.language || '';
+    const initial = saved || (browser.startsWith('ja') ? 'ja' : 'en');
+    if (initial !== 'ja') setLang(initial);
   </script>
 
 </body>
