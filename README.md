@@ -22,7 +22,10 @@
 | ファイル | 説明 |
 |---|---|
 | `index.html` | ランディングページ本体 |
-| `images/icon.png` | アプリアイコン |
+| `images/icon.png` | アプリアイコン（元画像・1024px） |
+| `images/icon-288.webp` | ページ上部のロゴ用（144px表示×2倍） |
+| `images/icon-180.png` | iPhoneのホーム画面用アイコン |
+| `images/favicon-32.png` | ブラウザのタブ用アイコン |
 | `images/screenshot.png` | アプリのスクリーンショット |
 
 ## デプロイ
