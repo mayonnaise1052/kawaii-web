@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kawaii Chord Maker</title>
   <meta name="description" id="meta-desc" content="歌詞にコードを乗せて、きれいなコード譜をかんたんに作れる無料のWindowsアプリ。" />
+  <link rel="canonical" href="https://kawaiichordmaker.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kawaii Chord Maker" />
+  <meta property="og:title" content="Kawaii Chord Maker — 歌詞にコードを乗せて、きれいなコード譜をかんたんに" />
+  <meta property="og:description" content="歌詞にコードを乗せて、きれいなコード譜をかんたんに作れる無料のWindowsアプリ。" />
+  <meta property="og:url" content="https://kawaiichordmaker.com/" />
+  <meta property="og:image" content="https://kawaiichordmaker.com/images/screenshot.png" />
+  <meta property="og:image:width" content="1917" />
+  <meta property="og:image:height" content="1018" />
+  <meta property="og:image:alt" content="Kawaii Chord Maker editor: chords placed above lyric phrases, chord chart previewed on the right" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="images/icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,12 +85,6 @@
       outline: 3px solid var(--focus);
       outline-offset: 3px;
       border-radius: 4px;
-    }
-
-    .visually-hidden {
-      position: absolute; width: 1px; height: 1px;
-      margin: -1px; padding: 0; border: 0;
-      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
 
     /* ============================================================
@@ -352,6 +359,7 @@
       .feature-grid { gap: var(--space-4); }
       .feature-card { padding: var(--space-6); }
       .btn { padding-inline: var(--space-6); font-size: var(--fs-base); }
+      .lang-toggle { top: var(--space-2); right: var(--space-2); }
     }
 
     /* 動きを減らす設定を尊重する */
@@ -401,9 +409,12 @@
 
     <!-- SCREENSHOT -->
     <section class="screenshot-section" aria-label="Screenshot">
-      <img src="images/screenshot.png" width="1917" height="1018"
-           data-i18n-alt="shot.alt"
-           alt="Kawaii Chord Maker の編集画面。左側で歌詞のフレーズごとにコードを付け、右側に仕上がりのコード譜がプレビューされている。" />
+      <picture>
+        <source srcset="images/screenshot.webp" type="image/webp" />
+        <img src="images/screenshot.png" width="1917" height="1018" loading="lazy"
+             data-i18n-alt="shot.alt"
+             alt="Kawaii Chord Maker の編集画面。左側で歌詞のフレーズごとにコードを付け、右側に仕上がりのコード譜がプレビューされている。" />
+      </picture>
     </section>
 
     <!-- FEATURES -->
